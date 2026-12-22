@@ -300,7 +300,7 @@ export default function App() {
         <div className="absolute -bottom-24 left-1/3 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative z-10 max-w-4xl mx-auto px-4 py-8 min-h-screen flex flex-col">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 py-8 min-h-screen flex flex-col">
         {/* Top bar */}
         <header className="flex items-center justify-between mb-8">
           <button
@@ -524,10 +524,10 @@ export default function App() {
               </div>
             )}
 
-            {(roomData.status === "question" || roomData.status === "reveal") &&
+           {(roomData.status === "question" || roomData.status === "reveal") &&
               currentQuestion && (
-                <div className="flex-1 flex flex-col items-center">
-                  <div className="w-full flex items-center justify-between mb-6">
+                <div className="flex-1 flex flex-col">
+                  <div className="w-full flex items-center justify-between mb-4">
                     <span className="px-4 py-1.5 rounded-full bg-white/15 font-black text-amber-300">
                       Round {roomData.currentRound + 1} /{" "}
                       {roomData.questions.length}
@@ -537,84 +537,113 @@ export default function App() {
                     </span>
                   </div>
 
-                {/* Content card */}
-                  <div className="w-full bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-3xl p-4 sm:p-6 mb-4 text-center">
-                    {currentQuestion.category === "text" ? (
-                      <p className="text-3xl sm:text-4xl font-black whitespace-pre-wrap leading-snug">
-                        “{currentQuestion.content}”
-                      </p>
-                    ) : (
-                      <div className="flex flex-col items-center">
-                       <video
-                         key={currentQuestion.content}
-                         src={currentQuestion.content}
-                         controls
-                         playsInline
-                         style={{ maxHeight: "48vh", maxWidth: "100%", width: "auto", height: "auto" }}
-                         className="object-contain rounded-2xl border-4 border-white/20 shadow-2xl bg-black"
-                       />
-                        <p className="text-sm text-purple-200 mt-2">
-                          Press Play to watch with audio (you can replay anytime)
+                  {/* Side-by-side layout on large screens, stacked on small screens */}
+                  <div
+                    className={`flex-1 flex gap-8 items-center justify-center ${
+                      currentQuestion.category === "video"
+                        ? "flex-col lg:flex-row"
+                        : "flex-col"
+                    }`}
+                  >
+                    {/* LEFT: Content card — hugs the video tightly */}
+                    <div
+                      className={`bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-3xl p-3 sm:p-4 text-center flex flex-col items-center justify-center ${
+                        currentQuestion.category === "video"
+                          ? "w-fit max-w-full"
+                          : "w-full"
+                      }`}
+                    >
+                      {currentQuestion.category === "text" ? (
+                        <p className="text-3xl sm:text-4xl font-black whitespace-pre-wrap leading-snug py-6 px-4">
+                          “{currentQuestion.content}”
                         </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Reveal panel */}
-                  {roomData.status === "reveal" ? (
-                    <div className="w-full flex flex-col items-center">
-                      <div className="mb-6 px-8 py-4 rounded-3xl bg-emerald-500 border-b-4 border-emerald-800 text-center">
-                        <p className="text-sm uppercase font-bold tracking-wider text-emerald-950">
-                          Correct Answer
-                        </p>
-                        <p className="text-4xl font-black text-white">
-                          {currentQuestion.answer}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap justify-center gap-3 mb-8">
-                        {playersList.map((p) => {
-                          const right =
-                            p.currentAnswer === currentQuestion.answer;
-                          return (
-                            <div
-                              key={p.id}
-                              className={`px-4 py-2 rounded-2xl font-bold border-2 ${
-                                right
-                                  ? "bg-emerald-500/20 border-emerald-400 text-emerald-200"
-                                  : "bg-red-500/20 border-red-400 text-red-200"
-                              }`}
-                            >
-                              {p.avatar} {p.name}:{" "}
-                              {right ? "+10 pts!" : p.currentAnswer || "—"}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      <button
-                        onClick={nextRound}
-                        className="px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 border-b-4 border-amber-700 font-black text-xl flex items-center gap-2 transition"
-                      >
-                        {roomData.currentRound + 1 >= roomData.questions.length
-                          ? "See Final Results"
-                          : "Next Round"}
-                        <ArrowRight className="w-6 h-6" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-4 w-full max-w-2xl">
-                      {CHOICES.map((c) => (
-                        <div
-                          key={c.name}
-                          className={`p-5 rounded-2xl ${c.color} border-b-4 ${c.border} font-black text-2xl text-center flex items-center justify-center gap-2`}
-                        >
-                          <span>{c.emoji}</span>
-                          <span>{c.name}</span>
+                      ) : (
+                        <div className="flex flex-col items-center">
+                          <video
+                            key={currentQuestion.content}
+                            src={currentQuestion.content}
+                            controls
+                            playsInline
+                            style={{
+                              maxHeight: "72vh",
+                              maxWidth: "100%",
+                              width: "auto",
+                              height: "auto",
+                            }}
+                            className="object-contain rounded-2xl border-4 border-white/20 shadow-2xl bg-black"
+                          />
+                          <p className="text-sm text-purple-200 mt-2">
+                            Press Play to watch with audio (you can replay anytime)
+                          </p>
                         </div>
-                      ))}
+                      )}
                     </div>
-                  )}
+
+                    {/* RIGHT: Answers / Reveal panel */}
+                    <div className="w-full lg:w-auto flex flex-col items-center justify-center">
+                      {roomData.status === "reveal" ? (
+                        <div className="w-full flex flex-col items-center">
+                          <div className="w-full max-w-md mb-5 px-8 py-4 rounded-3xl bg-emerald-500 border-b-4 border-emerald-800 text-center">
+                            <p className="text-sm uppercase font-bold tracking-wider text-emerald-950">
+                              Correct Answer
+                            </p>
+                            <p className="text-4xl font-black text-white">
+                              {currentQuestion.answer}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap justify-center gap-3 mb-6">
+                            {playersList.map((p) => {
+                              const right =
+                                p.currentAnswer === currentQuestion.answer;
+                              return (
+                                <div
+                                  key={p.id}
+                                  className={`px-4 py-2 rounded-2xl font-bold border-2 ${
+                                    right
+                                      ? "bg-emerald-500/20 border-emerald-400 text-emerald-200"
+                                      : "bg-red-500/20 border-red-400 text-red-200"
+                                  }`}
+                                >
+                                  {p.avatar} {p.name}:{" "}
+                                  {right ? "+10 pts!" : p.currentAnswer || "—"}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <button
+                            onClick={nextRound}
+                            className="px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 border-b-4 border-amber-700 font-black text-xl flex items-center gap-2 transition"
+                          >
+                            {roomData.currentRound + 1 >=
+                            roomData.questions.length
+                              ? "See Final Results"
+                              : "Next Round"}
+                            <ArrowRight className="w-6 h-6" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div
+                          className={`grid gap-4 w-full ${
+                            currentQuestion.category === "video"
+                              ? "grid-cols-1 sm:min-w-[260px]"
+                              : "grid-cols-2 max-w-2xl"
+                          }`}
+                        >
+                          {CHOICES.map((c) => (
+                            <div
+                              key={c.name}
+                              className={`p-5 rounded-2xl ${c.color} border-b-4 ${c.border} font-black text-2xl text-center flex items-center justify-center gap-2`}
+                            >
+                              <span>{c.emoji}</span>
+                              <span>{c.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 
