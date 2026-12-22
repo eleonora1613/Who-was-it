@@ -537,8 +537,8 @@ export default function App() {
                     </span>
                   </div>
 
-                  {/* Content card */}
-                  <div className="w-full bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-3xl p-8 mb-8 text-center">
+                {/* Content card */}
+                  <div className="w-full bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-3xl p-4 sm:p-6 mb-4 text-center">
                     {currentQuestion.category === "text" ? (
                       <p className="text-3xl sm:text-4xl font-black whitespace-pre-wrap leading-snug">
                         “{currentQuestion.content}”
@@ -550,9 +550,9 @@ export default function App() {
                           src={currentQuestion.content}
                           controls
                           playsInline
-                          className="w-full max-w-2xl rounded-2xl border-4 border-white/20 shadow-2xl bg-black"
+                          className="w-auto max-w-full max-h-[48vh] object-contain rounded-2xl border-4 border-white/20 shadow-2xl bg-black"
                         />
-                        <p className="text-sm text-purple-200 mt-3">
+                        <p className="text-sm text-purple-200 mt-2">
                           Press Play to watch with audio (you can replay anytime)
                         </p>
                       </div>
