@@ -545,13 +545,14 @@ export default function App() {
                       </p>
                     ) : (
                       <div className="flex flex-col items-center">
-                        <video
-                          key={currentQuestion.content}
-                          src={currentQuestion.content}
-                          controls
-                          playsInline
-                          className="w-auto max-w-full max-h-[48vh] object-contain rounded-2xl border-4 border-white/20 shadow-2xl bg-black"
-                        />
+                       <video
+                         key={currentQuestion.content}
+                         src={currentQuestion.content}
+                         controls
+                         playsInline
+                         style={{ maxHeight: "48vh", maxWidth: "100%", width: "auto", height: "auto" }}
+                         className="object-contain rounded-2xl border-4 border-white/20 shadow-2xl bg-black"
+                       />
                         <p className="text-sm text-purple-200 mt-2">
                           Press Play to watch with audio (you can replay anytime)
                         </p>
